@@ -175,9 +175,10 @@ public class mainWindow extends JFrame {
             @Override
             public void mouseClicked(MouseEvent e) {
                 if (e.getClickCount() == 2) {
-                    int row = booktable.getSelectedRow();
-                    if (row >= 0) {
-                        loadBookToForm(row);
+                    int viewRow = booktable.getSelectedRow();
+                    if (viewRow >= 0) {
+                        // 表格排序后视图行与模型行不一致，需转换后再取数据
+                        loadBookToForm(booktable.convertRowIndexToModel(viewRow));
                         JTabbedPane tabbedPane = (JTabbedPane) getContentPane().getComponent(1);
                         tabbedPane.setSelectedIndex(1);
                     }
@@ -441,13 +442,14 @@ public class mainWindow extends JFrame {
      * 删除选中的图书
      */
     private void deleteSelectedBook() {
-        int row = booktable.getSelectedRow();
-        if (row < 0) {
+        int viewRow = booktable.getSelectedRow();
+        if (viewRow < 0) {
             JOptionPane.showMessageDialog(this, "请先选中要删除的图书", "提示", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
-        String bookId = (String) tableModel.getValueAt(row, 0);
+        // 表格排序后视图行与模型行不一致，需转换后再取数据
+        String bookId = (String) tableModel.getValueAt(booktable.convertRowIndexToModel(viewRow), 0);
         int confirm = JOptionPane.showConfirmDialog(this, "确定要删除图书编号为 " + bookId + " 的图书吗？", "确认删除",
                 JOptionPane.YES_NO_OPTION);
         if (confirm == JOptionPane.YES_OPTION) {
